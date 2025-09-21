@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube-style HLS Player</title>
+  <script src="https://cdn.jsdelivr.net/npm/shaka-player@4.3.5/dist/shaka-player.compiled.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #8ecae6, #219ebc);
+      background-size: cover;
+      color: white;
+      text-align: center;
+    }
+    h2 {
+      margin: 20px 0 10px;
+    }
+    #controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    #controls button, #controls select {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #000;
+      color: white;
+      font-size: 14px;
+    }
+    video {
+      width: 90%;
+      max-width: 900px;
+      margin: 0 auto;
+      display: block;
+      background: black;
+    }
+    .promo-buttons {
+      margin-top: 15px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .promo-buttons a {
+      display: block;
+      padding: 12px;
+      background: red;
+      border-radius: 6px;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .footer-text {
+      margin-top: 15px;
+      font-size: 14px;
+      color: yellow;
+    }
+  </style>
+</head>
+<body>
+  <h2>Live Stream</h2>
+
+  <!-- Aspect Ratio Controls on Top -->
+  <div id="controls">
+    <select id="aspectRatio">
+      <option value="16:9">16:9 (Default)</option>
+      <option value="4:3">4:3</option>
+      <option value="1:1">1:1</option>
+      <option value="fit">Fit to Width</option>
+      <option value="fill">Fill to Screen</option>
+    </select>
+    <button onclick="toggleCinema()">Cinema</button>
+    <button onclick="toggleFullscreen()">Fullscreen</button>
+    <button onclick="toggleVR()">VR</button>
+  </div>
+
+  <!-- Video Player -->
+  <video id="video" controls autoplay></video>
+
+  <!-- Promo Links -->
+  <div class="promo-buttons">
+    <a href="#">JOIN CHANNEL 1</a>
+    <a href="#">JOIN CHANNEL 2</a>
+    <a href="#">JOIN CHANNEL 3</a>
+    <a href="#">JOIN CHANNEL 4</a>
+  </div>
+  <a href="#" class="promo-buttons" style="grid-column: span 2; background: linear-gradient(to right, red, orange);">
+    Become Premium — Join Now
+  </a>
+  <div class="footer-text">सभी लोग हमारे प्रीमियम सदस्य बनने के लिए JOIN करें</div>
+
+  <script>
+    async function initPlayer() {
+      const video = document.getElementById('video');
+      const player = new shaka.Player(video);
+
+      // DRM + Stream config (no change here)
+      const manifestUri = "YOUR_STREAM_LINK_HERE";
+
+      player.addEventListener('error', onErrorEvent);
+
+      try {
+        await player.load(manifestUri);
+        console.log('The video has now been loaded!');
+      } catch (e) {
+        onError(e);
+      }
+    }
+
+    function onErrorEvent(event) {
+      onError(event.detail);
+    }
+
+    function onError(error) {
+      console.error('Error code', error.code, 'object', error);
+    }
+
+    // Aspect Ratio & Modes
+    document.getElementById("aspectRatio").addEventListener("change", function () {
+      const video = document.getElementById("video");
+      video.style.objectFit = "contain";
+      if (this.value === "16:9") video.style.aspectRatio = "16/9";
+      else if (this.value === "4:3") video.style.aspectRatio = "4/3";
+      else if (this.value === "1:1") video.style.aspectRatio = "1/1";
+      else if (this.value === "fit") video.style.width = "100%";
+      else if (this.value === "fill") {
+        video.style.width = "100vw";
+        video.style.height = "100vh";
+      }
+    });
+
+    function toggleCinema() {
+      document.body.style.background = "#000";
+    }
+
+    function toggleFullscreen() {
+      const video = document.getElementById("video");
+      if (video.requestFullscreen) video.requestFullscreen();
+    }
+
+    function toggleVR() {
+      alert("VR Mode Coming Soon!");
+    }
+
+    document.addEventListener('DOMContentLoaded', initPlayer);
+  </script>
+</body>
+</html>
